@@ -1,0 +1,113 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      LEXCARB_SUPABASE_CLI: ${{ github.workspace }}/.local-tools/supabase
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.local-tools/browsers
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - name: Install and verify dependencies
+        run: |
+          npm install --global npm@11.19.0
+          npm ci
+          npm ls --all > /dev/null
+          npm audit
+          npm audit --omit=dev
+          npm sbom --sbom-format=cyclonedx > /dev/null
+      - name: Compile and run tests
+        run: |
+          npm run typecheck:app
+          npm run typecheck
+          npm test
+      - name: Reconstruct and verify the disposable stack
+        run: |
+          sh scripts/install-local-supabase.sh
+          node scripts/local-supabase.mjs start
+          node scripts/local-supabase.mjs reset
+          node scripts/local-supabase.mjs migrations
+          node scripts/local-supabase.mjs lint
+          node scripts/local-supabase.mjs advisors
+          ./node_modules/.bin/tsx scripts/prepare-local-demo.ts
+          npm run test:recovery
+      - name: Build and verify the authenticated browser workflow
+        run: |
+          ./node_modules/.bin/playwright install chromium --with-deps --only-shell
+          VITE_API_BASE_URL=http://127.0.0.1:3456/api npm run build
+          ./node_modules/.bin/tsx src/api/index.ts > .local-tools/api.log 2>&1 &
+          api_pid=$!
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5173 --strictPort > .local-tools/vite.log 2>&1 &
+          frontend_pid=$!
+          trap 'kill "$api_pid" "$frontend_pid" 2>/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3456/api/health
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/api/health
+          node tests/integration/recovery/browser-export.mjs
+          node tests/e2e/local-journey.mjs
+          kill "$frontend_pid"
+          wait "$frontend_pid" || true
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 5173 --strictPort > .local-tools/preview.log 2>&1 &
+          frontend_pid=$!
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ > /dev/null
+          node tests/e2e/local-journey.mjs
+      - name: Verify the hosted Auth boundary and browser session isolation
+        run: npm run test:hosted-auth
+      - name: Stop disposable services
+        if: always()
+        run: |
+          if [ -x "$LEXCARB_SUPABASE_CLI" ]; then
+            node scripts/local-supabase.mjs stop
+          fi
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      LEXCARB_LOCAL_PROJECT: lexcarb-container-ci
+      LEXCARB_FIXTURE_ID: container-ci
+      LEXCARB_CONTAINER_CI: "1"
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.local-tools/browsers
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - name: Install pinned dependencies
+        run: |
+          npm install --global npm@11.19.0
+          npm ci
+          git diff --exit-code -- package-lock.json
+          ./node_modules/.bin/playwright install chromium --with-deps --only-shell
+      - name: Build and start the disposable Compose profile
+        run: |
+          npm run local:up
+          npm run local:status
+          git diff --exit-code -- package-lock.json
+      - name: Run the existing browser journey through Compose
+        run: node tests/e2e/local-journey.mjs
+      - name: Verify container operation, persistence and recovery
+        run: npm run test:container
+      - name: Stop disposable services
+        if: always()
+        run: |
+          if [ -x .local-tools/supabase ]; then npm run local:down; fi

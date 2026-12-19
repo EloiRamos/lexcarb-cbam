@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="592" viewBox="0 0 1000 592" role="img" aria-labelledby="title description">
+  <title id="title">LEXCARB local system architecture</title>
+  <desc id="description">A React browser signs in with Supabase Auth and sends a bearer token to a TypeScript API. The API verifies Auth identity and exact session membership before deterministic processing, paired export or append-only Postgres writes. The same API runs in the local container edition and in the protected read-only cloud demo.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 7 3.5 0 7Z" fill="#315877"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="590" rx="19" fill="#f3f5f7" stroke="#cad3dd" stroke-width="2"/>
+  <path d="M20 2h960a18 18 0 0 1 18 18v85H2V20A18 18 0 0 1 20 2Z" fill="#13223a"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="35" y="44" fill="#fff" font-size="29" font-weight="700">LEXCARB system architecture</text>
+    <text x="36" y="76" fill="#d2dfec" font-size="16">Verified local execution · Browser, API and disposable Supabase on the same host</text>
+
+    <g fill="#fff" stroke="#c1ccda" stroke-width="1.5">
+      <rect x="33" y="135" width="233" height="370" rx="12"/>
+      <rect x="306" y="135" width="388" height="370" rx="12"/>
+      <rect x="734" y="135" width="233" height="370" rx="12"/>
+    </g>
+    <g fill="#315877" font-weight="700" font-size="13" letter-spacing="1.4">
+      <text x="51" y="165">BROWSER</text>
+      <text x="325" y="165">SERVER BOUNDARY</text>
+      <text x="752" y="165">DATA BOUNDARY</text>
+    </g>
+    <g fill="#14253d" font-weight="700" font-size="22">
+      <text x="51" y="197">React + Vite</text>
+      <text x="325" y="197">TypeScript HTTP API</text>
+      <text x="752" y="197">Supabase</text>
+    </g>
+
+    <g fill="#eaf0f6">
+      <rect x="50" y="218" width="199" height="86" rx="8"/>
+      <rect x="324" y="218" width="352" height="86" rx="8"/>
+      <rect x="751" y="218" width="199" height="86" rx="8"/>
+    </g>
+    <g fill="#14253d" font-size="15" font-weight="700">
+      <text x="62" y="242">Import and review</text>
+      <text x="337" y="242">Authenticate and authorise each request</text>
+      <text x="763" y="242">Auth</text>
+      <text x="51" y="349">Browser exports</text>
+      <text x="325" y="349">Deterministic processing</text>
+      <text x="752" y="349">PostgreSQL</text>
+      <text x="325" y="437">Paired export</text>
+    </g>
+    <g fill="#304663" font-size="14.5">
+      <text x="62" y="264">CSV / XLSX import</text>
+      <text x="62" y="285">Explicit human decisions</text>
+      <text x="337" y="264">Verify token, bound importer and live user</text>
+      <text x="337" y="285">Check exact session, expiry and ban state</text>
+      <text x="763" y="264">Sign-in and live identity</text>
+      <text x="763" y="285">Account ban state</text>
+      <text x="51" y="373">Render individual artifacts</text>
+      <text x="51" y="395">Combined formats use</text>
+      <text x="51" y="415">server-verified stored pairs</text>
+      <text x="325" y="373">Declared multiplication and stored lineage</text>
+      <text x="325" y="395">Filing and audit generation · same-filing sign-off</text>
+      <text x="325" y="461">Verify stored pair, lineage and hashes</text>
+      <text x="325" y="481">Serve ZIP and verify combined downloads</text>
+      <text x="752" y="373">Restricted session RPC</text>
+      <text x="752" y="395">Append-only records</text>
+      <text x="752" y="415">Atomic domain + log writes</text>
+      <text x="752" y="437">Separate Auth events</text>
+    </g>
+    <g fill="none" stroke="#315877" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M266 263h34"/>
+      <path d="M694 263h34"/>
+      <path d="M694 378h34"/>
+      <path d="M306 462h-34"/>
+    </g>
+    <path d="M34 535h932" stroke="#cad3dd"/>
+    <text x="35" y="561" fill="#304663" font-size="14.5">Browser sign-in talks to Auth. Privileged database credentials remain server-side.</text>
+    <text x="963" y="561" text-anchor="end" fill="#315877" font-size="14.5" font-weight="700">Local edition and read-only cloud demo</text>
+  </g>
+</svg>

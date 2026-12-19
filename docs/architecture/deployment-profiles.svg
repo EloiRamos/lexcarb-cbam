@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img" aria-labelledby="title description">
+  <title id="title">LEXCARB deployment profiles</title>
+  <desc id="description">Local Compose runs the browser frontend and Node API on loopback and joins the Supabase CLI network. The Vercel demo provides a read-only API and Auth gateway to a separate Supabase project.</desc>
+  <rect x="1" y="1" width="878" height="318" rx="14" fill="#f3f6fa" stroke="#bbc8d8"/>
+  <g fill="#13243a" font-family="system-ui, sans-serif">
+    <text x="32" y="42" font-size="21" font-weight="700">Local containers</text>
+    <text x="460" y="42" font-size="21" font-weight="700">Cloud demo</text>
+    <g fill="#fff" stroke="#a9bacd">
+      <rect x="32" y="64" width="388" height="48" rx="8"/>
+      <rect x="32" y="136" width="388" height="62" rx="8"/>
+      <rect x="32" y="223" width="388" height="55" rx="8"/>
+      <rect x="460" y="64" width="388" height="48" rx="8"/>
+      <rect x="460" y="136" width="388" height="62" rx="8"/>
+      <rect x="460" y="223" width="388" height="55" rx="8"/>
+    </g>
+    <g font-size="15" font-weight="600">
+      <text x="51" y="94">Browser · 127.0.0.1:5173</text>
+      <text x="51" y="162">Docker Compose · Web + Node API</text>
+      <text x="51" y="248">Supabase CLI · Auth and PostgreSQL</text>
+      <text x="479" y="94">Browser · lexcarb.vercel.app</text>
+      <text x="479" y="162">Vercel · Static site + Node function</text>
+      <text x="479" y="248">Supabase Free · Auth and PostgreSQL</text>
+    </g>
+    <g fill="#486079" font-size="13">
+      <text x="51" y="182">Full workflow with authenticated writes</text>
+      <text x="51" y="267">Loopback relay · persistent local volumes</text>
+      <text x="479" y="182">Read-only workspace · restricted Auth gateway</text>
+      <text x="479" y="267">Separate synthetic project</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#355579" stroke-width="1.5">
+    <path d="M226 112v20m-5-6 5 6 5-6m-5 72v21m-5-6 5 6 5-6"/>
+    <path d="M654 112v20m-5-6 5 6 5-6m-5 72v21m-5-6 5 6 5-6"/>
+  </g>
+</svg>

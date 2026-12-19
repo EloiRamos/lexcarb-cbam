@@ -1,0 +1,68 @@
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  mem_limit: 384m
+  labels:
+    org.lexcarb.local-project: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}
+
+services:
+  web:
+    <<: *hardening
+    image: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}-web
+    build:
+      context: .
+      target: web
+      args:
+        VITE_SUPABASE_URL: http://127.0.0.1:55421
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
+        VITE_API_BASE_URL: /api
+      labels:
+        org.lexcarb.local-project: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}
+    environment:
+      LEXCARB_LOCAL_PROJECT: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}
+    ports:
+      - "127.0.0.1:5173:8080"
+    networks: [supabase]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  api:
+    <<: *hardening
+    image: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}-api
+    build:
+      context: .
+      target: api
+      labels:
+        org.lexcarb.local-project: ${LEXCARB_LOCAL_PROJECT:-lexcarb-local}
+    network_mode: service:web
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      SUPABASE_URL: http://127.0.0.1:55421
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      AUTHORIZED_SUBJECT_ID: ${AUTHORIZED_SUBJECT_ID:-}
+      AUTH_REQUIRED: "true"
+      CORS_ALLOWED_ORIGIN: http://127.0.0.1:5173
+      PORT: "3456"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "Promise.all([fetch('http://127.0.0.1:3456/api/health'), fetch(process.env.SUPABASE_URL + '/auth/v1/health', {headers: {apikey: process.env.SUPABASE_SERVICE_ROLE_KEY}})]).then(results => { if (!results.every(result => result.ok)) process.exitCode = 1; }).catch(() => {process.exitCode = 1;})"
+      interval: 3s
+      timeout: 2s
+      retries: 5
+
+networks:
+  supabase:
+    external: true
+    name: supabase_network_${LEXCARB_LOCAL_PROJECT:-lexcarb-local}
