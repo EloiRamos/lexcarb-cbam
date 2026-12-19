@@ -9,22 +9,18 @@ jobs:
     env:
       DEMO_EMAIL: demo@example.test
       DEMO_PASSWORD: ${{ secrets.LEXCARB_DEMO_PASSWORD }}
-      VERCEL_BYPASS: ${{ secrets.LEXCARB_VERCEL_CHECK_BYPASS }}
     steps:
-      - name: Check protected synthetic demo
+      - name: Check public synthetic demo
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
 
           assert.ok(process.env.DEMO_PASSWORD, 'Missing the synthetic demo password');
-          assert.ok(process.env.VERCEL_BYPASS, 'Missing the Vercel check bypass');
           const origin = 'https://lexcarb.vercel.app';
-          const bypass = { 'x-vercel-protection-bypass': process.env.VERCEL_BYPASS };
           async function call(path, status, method = 'GET', body, token) {
             const response = await fetch(origin + path, {
               method,
               headers: {
-                ...bypass,
                 ...(body ? { 'Content-Type': 'application/json' } : {}),
                 ...(token ? { Authorization: 'Bearer ' + token } : {}),
               },
@@ -42,8 +38,12 @@ jobs:
           });
           const { access_token: token } = await signedIn.json();
           assert.ok(token, 'The hosted sign-in returned a session');
-          await call('/api/edr', 200, 'GET', undefined, token);
-          await call('/api/edr', 405, 'POST', {}, token);
-          await call('/auth/v1/user', 405, 'PUT', {}, token);
-          console.log('Protected hosted sign-in, read and expected denials passed.');
+          try {
+            await call('/api/edr', 200, 'GET', undefined, token);
+            await call('/api/edr', 405, 'POST', {}, token);
+            await call('/auth/v1/user', 405, 'PUT', {}, token);
+          } finally {
+            await call('/auth/v1/logout?scope=local', 204, 'POST', undefined, token);
+          }
+          console.log('Hosted sign-in, read, expected denials and sign-out passed.');
           JS

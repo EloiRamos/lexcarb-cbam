@@ -1,6 +1,6 @@
 # LEXCARB: a deterministic CBAM reporting workflow, delivered with AI coding agents under owner gates
 
-*Elói Ramos. Status at 19 December 2026. "Private evidence" means the owner's hashed gate reports, available on request. File paths refer to the LEXCARB repository, which is also private at this date.*
+*Elói Ramos. Status at 19 December 2026. "Private evidence" means the owner's hashed gate reports, available on request. File paths refer to the public [LEXCARB repository](https://github.com/EloiRamos/lexcarb-cbam).*
 
 **My role.** I defined the requirements, acceptance criteria, scope, cost limit and every release decision. AI coding agents wrote, tested and operated the system under written commissions. Separate AI agents reviewed it. Changes I approved afterwards are recorded as retrospective ratification.
 
@@ -57,7 +57,7 @@ One codebase ships two profiles. The **local edition** runs the full workflow in
 |---|---|---|
 | First audit: **REVISE**, four major findings, including tests that missed removed controls | TASK04 audit, Claude Opus 5.5 (private evidence) | Historical |
 | 991 tests; **18 of 18** prescribed control removals detected; 52 of 52 live session checks across 29 routes; identical PDF digests across 10 processes, 5 time zones and 2 locales | TASK05A recheck, PASS (private evidence) | Pre-transition baseline, inherited |
-| 1,099 Vitest tests, both typechecks, build and container job | GitHub Actions run 50424703961 on snapshot commit `c2b436e` (private run) | Current candidate |
+| 1,099 Vitest tests, both typechecks, build and container job | GitHub Actions run 50424703961 on snapshot commit `c2b436e` (run before publication) | Current candidate |
 | Hosted: 38 refusals and two interface sign-outs, each with exactly one audit row | TASK06B hosted acceptance (private evidence) | Supported by TASK06C. Not owner acceptance. |
 | 17 mutations of the audit changes all detected | TASK06C review (private evidence) | Rerun by a separate AI agent |
 | Nine mutations of sign-out scope, Auth gateway and hosted boundary all detected | TASK05C advance review (private evidence) | Self-reviewed by the deploying agent |
